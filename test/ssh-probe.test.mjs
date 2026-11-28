@@ -1,42 +1,48 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createHash, generateKeyPairSync } from 'node:crypto';
+import { createHash } from 'node:crypto';
 import { once } from 'node:events';
-import ssh2 from 'ssh2';
+import net from 'node:net';
+import {
+  NodeStream, SshAlgorithms, SshClientSession, SshServerSession, SshSessionConfiguration,
+} from '@microsoft/dev-tunnels-ssh';
 
-const digest = bytes => createHash('sha256').update(bytes).digest('base64').replace(/=+$/, '');
+const digest = bytes => createHash('sha256').update(bytes).digest('base64url');
 
-test('回环端点保留 SSH 握手中的真实主机指纹', async () => {
-  const { privateKey } = generateKeyPairSync('rsa', {
-    modulusLength: 2048, privateKeyEncoding: { format: 'pem', type: 'pkcs1' },
-    publicKeyEncoding: { format: 'pem', type: 'pkcs1' },
-  });
-  const expected = digest(ssh2.utils.parseKey(privateKey).getPublicSSH());
-  const server = new ssh2.Server({ hostKeys: [privateKey] }, session => {
-    session.on('authentication', request => {
-      if (request.username === 'lab' && request.method === 'none') request.accept();
-      else request.reject();
-    });
+test('回环端点保留 SSH 握手中的真实主机指纹', { timeout: 5000 }, async () => {
+  const algorithm = SshAlgorithms.publicKey.rsaWithSha256;
+  const key = await algorithm.generateKeyPair(2048);
+  const expected = digest(await key.getPublicKeyBytes());
+  const config = new SshSessionConfiguration();
+  const serverSession = new SshServerSession(config);
+  serverSession.credentials = { publicKeys: [key] };
+  let accepted;
+  const server = net.createServer(socket => {
+    accepted = socket;
+    serverSession.connect(new NodeStream(socket)).catch(error => socket.destroy(error));
   });
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
-  const client = new ssh2.Client();
+  const socket = net.connect(server.address().port, '127.0.0.1');
+  const client = new SshClientSession(config);
+  let observed;
+  client.onAuthenticating(event => {
+    event.authenticationPromise = (async () => {
+      observed = digest(await event.publicKey.getPublicKeyBytes());
+      return observed === expected ? { laboratory: true } : null;
+    })();
+  });
   try {
-    let observed;
-    client.connect({
-      host: '127.0.0.1', port: server.address().port, username: 'lab',
-      readyTimeout: 3000,
-      hostVerifier(key) {
-        observed = digest(key);
-        return observed === expected;
-      },
-    });
-    await once(client, 'ready');
+    await once(socket, 'connect');
+    await client.connect(new NodeStream(socket));
+    assert.equal(await client.authenticateServer(), true);
     assert.equal(observed, expected);
   } finally {
-    const closed = once(client, 'close');
-    client.end();
-    await closed;
+    client.dispose();
+    serverSession.dispose();
+    socket.destroy();
+    accepted?.destroy();
     await new Promise(resolve => server.close(resolve));
+    key.dispose();
   }
 });

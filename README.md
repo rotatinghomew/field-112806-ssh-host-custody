@@ -4,7 +4,7 @@
 
 使用 Node.js 22.23.4。运行 `npm test` 检查资料，运行 `npm run data` 查看数据源及记录数。
 `npm run data -- assets` 只输出这个来源的记录。
-使用锁定的 ssh2 本地实验。运行 `npm ci --ignore-scripts` 安装。资料里的 lab 指纹是场景代号，本机协议探测的指纹由临时生成的主机钥匙产生。
+使用锁定的 @microsoft/dev-tunnels-ssh 本地实验。运行 `npm ci --ignore-scripts` 安装。资料里的 lab 指纹是场景代号，本机协议探测的指纹由临时生成的主机钥匙产生。
 
 ## 输入资料
 
