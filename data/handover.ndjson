@@ -1,0 +1,3 @@
+{"id":"h1","at":0,"kind":"assign","alias":"monitor","asset":"body-a","path":null}
+{"id":"h2","at":15,"kind":"assign","alias":"monitor","asset":"body-b","path":null}
+{"id":"h3","at":20,"kind":"revoke-bastion","alias":"monitor","asset":null,"path":"shed"}

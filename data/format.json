@@ -1,0 +1,85 @@
+{
+  "assets": {
+    "fields": [
+      "id",
+      "display",
+      "site",
+      "hostFingerprint"
+    ],
+    "references": []
+  },
+  "paths": {
+    "fields": [
+      "id",
+      "bastion",
+      "bastionKey",
+      "targetAlias"
+    ],
+    "references": []
+  },
+  "observations": {
+    "fields": [
+      "id",
+      "at",
+      "path",
+      "bastionKey",
+      "hostFingerprint"
+    ],
+    "references": [
+      [
+        "path",
+        "paths",
+        false
+      ]
+    ]
+  },
+  "handover": {
+    "fields": [
+      "id",
+      "at",
+      "kind",
+      "alias",
+      "asset",
+      "path"
+    ],
+    "references": []
+  },
+  "requests": {
+    "fields": [
+      "id",
+      "at",
+      "asset",
+      "requestedBy"
+    ],
+    "references": [
+      [
+        "asset",
+        "assets",
+        false
+      ]
+    ]
+  },
+  "results": {
+    "fields": [
+      "id",
+      "received",
+      "executed",
+      "request",
+      "path",
+      "hostFingerprint",
+      "health"
+    ],
+    "references": [
+      [
+        "request",
+        "requests",
+        false
+      ],
+      [
+        "path",
+        "paths",
+        false
+      ]
+    ]
+  }
+}

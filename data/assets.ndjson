@@ -1,0 +1,3 @@
+{"id":"body-a","display":"air-monitor","site":"coast","hostFingerprint":"SHA256:labhosta"}
+{"id":"body-b","display":"air-monitor","site":"coast","hostFingerprint":"SHA256:labhostb"}
+{"id":"body-c","display":"humidity","site":"ridge","hostFingerprint":"SHA256:labhostc"}

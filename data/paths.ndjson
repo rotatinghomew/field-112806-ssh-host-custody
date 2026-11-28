@@ -1,0 +1,3 @@
+{"id":"shed","bastion":"jump-a","bastionKey":"SHA256:labbastiona","targetAlias":"monitor"}
+{"id":"main","bastion":"jump-b","bastionKey":"SHA256:labbastionb","targetAlias":"monitor"}
+{"id":"ridge","bastion":"jump-b","bastionKey":"SHA256:labbastionb","targetAlias":"humidity"}

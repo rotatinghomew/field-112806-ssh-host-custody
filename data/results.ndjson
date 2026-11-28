@@ -1,0 +1,4 @@
+{"id":"r1","received":17,"executed":9,"request":"job-a","path":"main","hostFingerprint":"SHA256:labhosta","health":"warm"}
+{"id":"r2","received":18,"executed":17,"request":"job-b","path":"shed","hostFingerprint":"SHA256:labhosta","health":"normal"}
+{"id":"r3","received":21,"executed":19,"request":"job-c","path":"shed","hostFingerprint":"SHA256:labhostb","health":"normal"}
+{"id":"r4","received":22,"executed":21,"request":"job-c","path":"main","hostFingerprint":"SHA256:labhostb","health":"normal"}
